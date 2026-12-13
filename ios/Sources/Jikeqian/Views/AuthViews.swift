@@ -62,16 +62,26 @@ struct AuthView: View {
                 .background(Color(.secondarySystemBackground))
                 .cornerRadius(10)
             Button {
+                if account.trimmingCharacters(in: .whitespaces).isEmpty {
+                    notice.say("请输入用户名"); return
+                }
+                if password.isEmpty {
+                    notice.say("请输入密码"); return
+                }
                 Task { await doLogin() }
             } label: {
-                if busy { ProgressView() } else { Text("登录").bold() }
+                Group {
+                    if busy { ProgressView().tint(.white) } else { Text("登录").bold() }
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.accentColor)
+                .foregroundColor(.white)
+                .cornerRadius(10)
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: .infinity)
-            .padding()
-            .background(Color.accentColor)
-            .foregroundColor(.white)
-            .cornerRadius(10)
-            .disabled(busy || account.isEmpty || password.isEmpty)
+            .buttonStyle(.plain)
+            .disabled(busy)
 
             Button("忘记密码？") {
                 notice.say("站内暂未开放找回密码，请联系客服处理。")
@@ -104,13 +114,17 @@ struct AuthView: View {
             Button {
                 Task { await doRegister() }
             } label: {
-                if busy { ProgressView() } else { Text("注册").bold() }
+                Group {
+                    if busy { ProgressView().tint(.white) } else { Text("注册").bold() }
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.accentColor)
+                .foregroundColor(.white)
+                .cornerRadius(10)
+                .contentShape(Rectangle())
             }
-            .frame(maxWidth: .infinity)
-            .padding()
-            .background(Color.accentColor)
-            .foregroundColor(.white)
-            .cornerRadius(10)
+            .buttonStyle(.plain)
             .disabled(busy)
         }
     }
