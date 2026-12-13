@@ -345,7 +345,7 @@ struct InstallSheet: View {
                 if installURL.isEmpty {
                     notice.say(env.msg.isEmpty ? "签名成功，但未返回安装链接" : env.msg)
                 } else if let url = URL(string: installURL) {
-                    UIApplication.shared.open(url)
+                    _ = await UIApplication.shared.open(url)
                 }
             } else {
                 notice.say(env.msg.isEmpty ? "签名失败" : env.msg)

@@ -360,7 +360,7 @@ struct ToolView: View {
                     notice.say("处理成功，正在下载证书")
                     await downloadZip()
                 } else if let url = URL(string: installURL), !installURL.isEmpty {
-                    UIApplication.shared.open(url)
+                    _ = await UIApplication.shared.open(url)
                 } else {
                     notice.say("操作完成，请继续操作")
                 }
