@@ -39,6 +39,23 @@ final class Store: ObservableObject {
         p.username = HTML.firstMatch("用户名\\s+([^\\s]+)", in: text) ?? ""
         p.email = HTML.firstMatch("邮箱地址\\s+([^\\s]+)", in: text) ?? ""
         p.mobile = HTML.firstMatch("手机号码\\s+([^\\s]+)", in: text) ?? ""
+        p.nickname = HTML.firstMatch("昵称\\s+([^\\s]+)", in: text) ?? ""
+        p.bio = HTML.firstMatch("个人简介\\s+(.+)", in: text) ?? ""
+        p.registerTime = HTML.firstMatch("注册时间\\s+([0-9\\-: ]+)", in: text) ?? ""
+        // 编辑表单形态（部分账号模板）：row[...] 输入框当前值
+        func rowValue(_ key: String) -> String {
+            let esc = NSRegularExpression.escapedPattern(for: key)
+            return HTML.decodeEntities(
+                HTML.firstMatch("name=\"\(esc)\"[^>]*value=\"([^\"]*)\"", in: html) ?? "")
+        }
+        let nick = rowValue("row[nickname]")
+        if !nick.isEmpty { p.nickname = nick }
+        let bio = rowValue("row[bio]")
+        if !bio.isEmpty { p.bio = bio }
+        let em = rowValue("row[email]")
+        if !em.isEmpty { p.email = em }
+        let mo = rowValue("row[mobile]")
+        if !mo.isEmpty { p.mobile = mo }
         if let b = HTML.firstMatch("当前余额：?\\s*¥?([0-9.]+)", in: text) {
             p.balance = Double(b) ?? 0
         }

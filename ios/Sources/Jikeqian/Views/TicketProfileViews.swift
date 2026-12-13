@@ -159,6 +159,11 @@ struct ProfileView: View {
     @State private var showChangePwd = false
     @State private var confirmLogout = false
     @State private var confirmChangeToken = false
+    @State private var editEmail = ""
+    @State private var editMobile = ""
+    @State private var editNickname = ""
+    @State private var editBio = ""
+    @State private var savingProfile = false
 
     var body: some View {
         NavigationStack {
@@ -176,12 +181,45 @@ struct ProfileView: View {
                                 .font(.footnote).foregroundColor(.secondary)
                         }
                     }
-                    if !store.profile.email.isEmpty {
-                        LabeledContent("邮箱地址", value: store.profile.email)
+                    LabeledContent("用户名", value: store.profile.username)
+                    if !store.profile.registerTime.isEmpty {
+                        LabeledContent("注册时间", value: store.profile.registerTime)
                     }
-                    if !store.profile.mobile.isEmpty {
-                        LabeledContent("手机号码", value: store.profile.mobile)
+                }
+
+                Section("个人资料") {
+                    HStack {
+                        Text("邮箱地址")
+                        Spacer()
+                        TextField("邮箱", text: $editEmail)
+                            .multilineTextAlignment(.trailing)
+                            .keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
                     }
+                    HStack {
+                        Text("手机号码")
+                        Spacer()
+                        TextField("手机号", text: $editMobile)
+                            .multilineTextAlignment(.trailing)
+                            .keyboardType(.phonePad)
+                    }
+                    HStack {
+                        Text("昵称")
+                        Spacer()
+                        TextField("昵称", text: $editNickname)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    VStack(alignment: .leading) {
+                        Text("个人简介").font(.footnote).foregroundColor(.secondary)
+                        TextEditor(text: $editBio).frame(minHeight: 60)
+                    }
+                    Button {
+                        Task { await saveProfile() }
+                    } label: {
+                        if savingProfile { ProgressView() } else { Text("保存修改").bold() }
+                    }
+                    .disabled(savingProfile)
                 }
 
                 Section("第三方 API 对接信息") {
@@ -244,8 +282,14 @@ struct ProfileView: View {
                 }
             }
             .navigationTitle("我的")
-            .refreshable { await store.checkSession() }
-            .task { await store.checkSession() }
+            .refreshable {
+                await store.checkSession()
+                syncEditFields()
+            }
+            .task {
+                await store.checkSession()
+                syncEditFields()
+            }
             .noticeAlert(notice)
             .sheet(isPresented: $showChangePwd) {
                 ChangePasswordSheet().environmentObject(store)
@@ -262,6 +306,39 @@ struct ProfileView: View {
                     Task { await store.logout() }
                 }
             }
+        }
+    }
+
+    func syncEditFields() {
+        editEmail = store.profile.email
+        editMobile = store.profile.mobile
+        editNickname = store.profile.nickname
+        editBio = store.profile.bio
+    }
+
+    func saveProfile() async {
+        savingProfile = true
+        defer { savingProfile = false }
+        do {
+            let env = try await API.shared.postForm("/user/profile.html", [
+                ("row[email]", editEmail),
+                ("row[mobile]", editMobile),
+                ("row[nickname]", editNickname),
+                ("row[bio]", editBio),
+            ])
+            if env.ok {
+                await store.checkSession()
+                syncEditFields()
+                notice.say(env.msg.isEmpty ? "保存成功" : env.msg)
+            } else {
+                // 测试账号实测：服务端当前不支持编辑保存，如实提示
+                notice.say(env.msg.isEmpty
+                           ? "站内暂不支持编辑保存个人资料，修改未生效"
+                           : env.msg)
+            }
+        } catch {
+            store.handleAuthError(error)
+            notice.say(error.localizedDescription)
         }
     }
 

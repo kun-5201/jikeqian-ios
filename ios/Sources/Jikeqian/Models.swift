@@ -4,6 +4,9 @@ struct Profile {
     var username: String = ""
     var email: String = ""
     var mobile: String = ""
+    var nickname: String = ""
+    var bio: String = ""
+    var registerTime: String = ""
     var balance: Double = 0
     var token: String = ""
     var emailNoticeOn: Bool = false
