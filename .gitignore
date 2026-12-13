@@ -1,0 +1,10 @@
+hidden/
+site/
+dist/
+Payload/
+.build/
+*.ipa
+*.xcodeproj
+__pycache__/
+GAP_AUDIT.md
+SPEC_DETAILS.md
